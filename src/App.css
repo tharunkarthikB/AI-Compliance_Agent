@@ -1,0 +1,443 @@
+/* --- INDEX.CSS - Global Styles & Variables --- */
+
+/* IMPORTANT: For these styles to apply, make sure this file is imported
+  at the top of your `frontend/src/main.jsx` file, like this:
+  import './index.css';
+*/
+
+/* 1. Define Color Palette as CSS Variables */
+:root {
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+
+  --indigo-400: #818cf8;
+  --indigo-500: #6366f1;
+  --indigo-600: #4f46e5;
+
+  /* Transparent versions for hover effects etc. */
+  --indigo-500-alpha: rgba(99, 102, 241, 0.2);
+  --slate-700-alpha: rgba(51, 65, 85, 0.5);
+}
+
+
+/* 2. Basic Reset and Body Defaults */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* FIX: Ensure the root container can fill the viewport for centering to work */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--slate-900);
+  color: var(--slate-300);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- APP.CSS - Component Styles --- */
+
+.auth-container {
+    display: flex;
+    justify-content: center;   /* center horizontally */
+    align-items: center;       /* center vertically */
+    height: 100vh;             /* full viewport height */
+    width: 100vw;              /* full viewport width */
+    background-color: var(--slate-900);
+}
+
+.auth-form-container {
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--slate-800);
+    padding: 2.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--slate-700);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+}
+
+.auth-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--slate-100);
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
+    color: var(--slate-400);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.form-group label {
+    color: var(--slate-300);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-group input {
+    background-color: var(--slate-700);
+    border: 1px solid var(--slate-600);
+    color: var(--slate-200);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--indigo-500);
+    box-shadow: 0 0 0 3px var(--indigo-500-alpha);
+}
+
+.form-group input::placeholder {
+    color: var(--slate-500);
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.password-wrapper input {
+    width: 100%;
+    padding-right: 3rem;
+}
+.password-toggle-btn {
+    position: absolute;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    color: var(--slate-400);
+    cursor: pointer;
+    padding: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 99px;
+}
+.password-toggle-btn:hover {
+    color: var(--slate-200);
+    background-color: var(--slate-600);
+}
+.password-toggle-btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.auth-footer-text {
+    color: var(--slate-400);
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+}
+
+/* ---- Rest of your CSS (dashboard, table, modal, buttons, etc.) stays the same ---- */
+
+.dashboard-container {
+    padding: 1rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--slate-700);
+}
+
+.dashboard-header h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--slate-100);
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.table-wrapper {
+    background-color: var(--slate-800);
+    border: 1px solid var(--slate-700);
+    border-radius: 0.75rem;
+    overflow-x: auto;
+}
+
+.invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.invoice-table th, .invoice-table td {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    color: var(--slate-300);
+    white-space: nowrap;
+}
+
+.invoice-table thead {
+    background-color: var(--slate-900);
+    border-bottom: 2px solid var(--slate-700);
+}
+
+.invoice-table th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-400);
+}
+
+.invoice-table tbody tr {
+    border-bottom: 1px solid var(--slate-700);
+    transition: background-color 0.2s;
+}
+
+.invoice-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.invoice-table tbody tr:hover {
+    background-color: var(--slate-700-alpha);
+}
+
+.invoice-table td:first-child {
+  color: var(--slate-100);
+  font-weight: 500;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+}
+.action-buttons button {
+    background: none;
+    border: none;
+    color: var(--slate-400);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 99px;
+    transition: all 0.2s;
+}
+.action-buttons button:hover {
+    color: var(--indigo-400);
+    background-color: var(--slate-700);
+}
+.action-buttons svg {
+    width: 1.125rem; 
+    height: 1.125rem;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+.status-pill svg {
+    width: 1rem; height: 1rem;
+}
+.status-completed { background-color: rgba(74, 222, 128, 0.1); color: #4ade80; }
+.status-error { background-color: rgba(248, 113, 113, 0.1); color: #f87171; }
+.status-processing { background-color: rgba(96, 165, 250, 0.1); color: #60a5fa; }
+.spinner { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 1rem;
+}
+
+.modal-content {
+    background-color: var(--slate-800);
+    border: 1px solid var(--slate-700);
+    border-radius: 0.75rem;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+}
+
+.modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--slate-700);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--slate-100);
+}
+
+.modal-close-btn {
+    background: none; border: none; color: var(--slate-400); cursor: pointer;
+}
+.modal-close-btn:hover { color: var(--slate-200); }
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 1.5rem;
+    border-top: 1px solid var(--slate-700);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    background-color: var(--slate-800);
+}
+
+.upload-area {
+    border: 2px dashed var(--slate-600);
+    border-radius: 0.5rem;
+    padding: 2rem;
+    text-align: center;
+    color: var(--slate-400);
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+.upload-area:hover {
+    border-color: var(--indigo-500);
+    background-color: var(--slate-700-alpha);
+}
+.upload-area svg {
+    margin: 0 auto 1rem;
+    color: var(--slate-500);
+}
+.upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.file-list {
+    margin-top: 1.5rem;
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--slate-300);
+}
+.file-list ul { list-style: none; padding: 0; margin-top: 0.5rem; }
+.file-list li {
+    padding: 0.5rem;
+    background-color: var(--slate-700);
+    border-radius: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.edit-form .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+.edit-form .full-width {
+    grid-column: 1 / -1;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+.btn svg { width: 1.25rem; height: 1.25rem; }
+
+.btn-primary {
+    background-color: var(--indigo-600);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: var(--indigo-500);
+}
+.btn-primary:disabled {
+    background-color: var(--slate-500);
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background-color: var(--slate-600);
+    color: var(--slate-100);
+}
+.btn-secondary:hover {
+    background-color: var(--slate-500);
+}
+
+.btn-export {
+    background-color: transparent;
+    border: 1px solid var(--slate-600);
+    color: var(--slate-200);
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+.btn-export:hover {
+    background-color: var(--slate-700);
+    border-color: var(--slate-500);
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--indigo-400);
+    font-weight: 600;
+    margin-left: 0.5rem;
+    cursor: pointer;
+}
+.btn-link:hover {
+    text-decoration: underline;
+    color: var(--indigo-300);
+}
