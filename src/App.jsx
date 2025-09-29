@@ -218,7 +218,7 @@ const Dashboard = ({ user }) => {
             });
 
             try {
-                const response = await fetch('http://127.0.0.1:8000/api/upload-invoice/', {
+                const response = await fetch('https://ai-compliance-agent-backend.onrender.com/api/upload-invoice/', {
                     method: 'POST',
                     body: formData,
                 });
