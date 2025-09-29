@@ -158,8 +158,6 @@ body {
     font-size: 0.875rem;
 }
 
-/* ---- Rest of your CSS (dashboard, table, modal, buttons, etc.) stays the same ---- */
-
 .dashboard-container {
     padding: 1rem 2rem;
     max-width: 1400px;
@@ -441,3 +439,31 @@ body {
     text-decoration: underline;
     color: var(--indigo-300);
 }
+
+.analytics-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background-color: var(--slate-800);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--slate-700);
+}
+
+.stat-title {
+    font-size: 0.875rem;
+    color: var(--slate-400);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--slate-100);
+}
+

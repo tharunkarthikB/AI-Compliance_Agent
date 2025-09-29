@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import './App.css'; // All styles are now imported from this file
 import { AnimatePresence, motion } from 'framer-motion';
-import { FileUp, Trash2, Loader, CheckCircle, XCircle, LogIn, UserPlus, Eye, EyeOff, LogOut } from 'lucide-react';
+import { FileUp, Pencil, Trash2, Loader, CheckCircle, XCircle, LogIn, UserPlus, Eye, EyeOff, LogOut } from 'lucide-react';
 
 // --- Firebase Setup ---
 import { initializeApp } from "firebase/app";
@@ -193,7 +193,8 @@ const SignUpForm = ({ setAuthScreen }) => {
 const Dashboard = ({ user }) => {
     const [invoices, setInvoices] = useState([]);
     const [isUploadModalOpen, setUploadModalOpen] = useState(false);
-    
+    const [editingInvoice, setEditingInvoice] = useState(null);
+
     useEffect(() => {
         if (user) {
             const invoicesRef = collection(db, "users", user.uid, "invoices");
@@ -282,12 +283,22 @@ const Dashboard = ({ user }) => {
        await deleteDoc(doc(db, "users", user.uid, "invoices", id));
     };
 
+    const handleUpdateInvoice = async (id, updatedData) => {
+        const invoiceRef = doc(db, "users", user.uid, "invoices", id);
+        await updateDoc(invoiceRef, {
+            ...updatedData,
+            status: 'Completed',
+            error: null
+        });
+        setEditingInvoice(null);
+    };
+
     return (
         <div className="dashboard-container">
             <header className="dashboard-header">
                 <h1>Dashboard</h1>
                 <div className="header-actions">
-                     <button className="btn btn-export" onClick={handleExportCSV}>Export CSV</button>
+                     <button className="btn-export" onClick={handleExportCSV}>Export CSV</button>
                     <button className="btn btn-primary" onClick={() => setUploadModalOpen(true)}>
                         <FileUp />
                         <span>Upload Invoices</span>
@@ -298,17 +309,51 @@ const Dashboard = ({ user }) => {
                     </button>
                 </div>
             </header>
+            
+            <AnalyticsSummary invoices={invoices} />
+
             <main className="dashboard-main">
-                <InvoiceTable invoices={invoices} onDelete={handleDeleteInvoice} />
+                <InvoiceTable invoices={invoices} onDelete={handleDeleteInvoice} onEdit={setEditingInvoice} />
             </main>
             <AnimatePresence>
                 {isUploadModalOpen && <UploadModal onClose={() => setUploadModalOpen(false)} onUpload={handleFileUpload} />}
+                {editingInvoice && <EditInvoiceModal invoice={editingInvoice} onClose={() => setEditingInvoice(null)} onSave={handleUpdateInvoice} />}
             </AnimatePresence>
         </div>
     );
 };
 
-const InvoiceTable = ({ invoices, onDelete }) => (
+const AnalyticsSummary = ({ invoices }) => {
+    const stats = useMemo(() => {
+        const completed = invoices.filter(inv => inv.status === 'Completed');
+        
+        const totalPurchases = completed.reduce((sum, inv) => sum + (parseFloat(inv.totalAmount) || 0), 0);
+        const totalITC = completed.reduce((sum, inv) => sum + (parseFloat(inv.gstAmount) || 0), 0);
+        const invoicesProcessed = completed.length;
+
+        return { totalPurchases, totalITC, invoicesProcessed };
+    }, [invoices]);
+
+    return (
+        <div className="analytics-summary">
+            <div className="stat-card">
+                <h3 className="stat-title">Total Purchases</h3>
+                <p className="stat-value">₹{stats.totalPurchases.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            </div>
+            <div className="stat-card">
+                <h3 className="stat-title">Input Tax Credit (ITC) Available</h3>
+                <p className="stat-value">₹{stats.totalITC.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            </div>
+            <div className="stat-card">
+                <h3 className="stat-title">Invoices Processed</h3>
+                <p className="stat-value">{stats.invoicesProcessed}</p>
+            </div>
+        </div>
+    );
+};
+
+
+const InvoiceTable = ({ invoices, onDelete, onEdit }) => (
     <div className="table-wrapper">
         <table className="invoice-table">
             <thead>
@@ -326,14 +371,7 @@ const InvoiceTable = ({ invoices, onDelete }) => (
             <tbody>
                 <AnimatePresence>
                     {invoices.map(invoice => (
-                        <motion.tr
-                            key={invoice.id}
-                            layout
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0, x: -50 }}
-                            transition={{ duration: 0.3 }}
-                        >
+                        <motion.tr key={invoice.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.3 }}>
                             <td>{invoice.name}</td>
                             <td><StatusPill status={invoice.status} error={invoice.error} /></td>
                             <td>{invoice.invoiceNumber || 'N/A'}</td>
@@ -343,6 +381,9 @@ const InvoiceTable = ({ invoices, onDelete }) => (
                             <td>{invoice.gstAmount || 'N/A'}</td>
                             <td>
                                 <div className="action-buttons">
+                                    <button onClick={() => onEdit(invoice)} title="Edit">
+                                        <Pencil />
+                                    </button>
                                     <button onClick={() => onDelete(invoice.id)} title="Delete">
                                         <Trash2 />
                                     </button>
@@ -365,7 +406,6 @@ const StatusPill = ({ status, error }) => {
             default: return 'status-default';
         }
     };
-
     return (
         <div className={`status-pill ${getStatusClass()}`} title={status === 'Error' ? error : status}>
             {status === 'Completed' && <CheckCircle />}
@@ -377,21 +417,8 @@ const StatusPill = ({ status, error }) => {
 };
 
 const Modal = ({ children, onClose, title }) => (
-    <motion.div
-        className="modal-backdrop"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-    >
-        <motion.div
-            className="modal-content"
-            initial={{ scale: 0.9, y: -20 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.9, y: -20 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            onClick={e => e.stopPropagation()}
-        >
+    <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="modal-content" initial={{ scale: 0.9, y: -20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: -20 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
                 <h2>{title}</h2>
                 <button onClick={onClose} className="modal-close-btn"><XCircle /></button>
@@ -412,7 +439,6 @@ const UploadModal = ({ onClose, onUpload }) => {
         onUpload(files);
         onClose();
     };
-
     return (
         <Modal onClose={onClose} title="Upload Invoices">
             <div className="upload-area">
@@ -433,6 +459,58 @@ const UploadModal = ({ onClose, onUpload }) => {
                 <button onClick={handleSubmit} className="btn btn-primary" disabled={files.length === 0}>
                     Upload {files.length > 0 ? files.length : ''} file(s)
                 </button>
+            </div>
+        </Modal>
+    );
+};
+
+const EditInvoiceModal = ({ invoice, onClose, onSave }) => {
+    const [formData, setFormData] = useState({
+        invoiceNumber: invoice.invoiceNumber || '',
+        date: invoice.date || '',
+        gstin: invoice.gstin || '',
+        totalAmount: invoice.totalAmount || '',
+        gstAmount: invoice.gstAmount || '',
+    });
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+    
+    const handleSubmit = () => {
+        onSave(invoice.id, formData);
+    };
+
+    return (
+        <Modal onClose={onClose} title={`Edit Invoice: ${invoice.name}`}>
+            <form className="edit-form">
+                <div className="form-grid">
+                    <div className="form-group">
+                        <label>Invoice Number</label>
+                        <input type="text" name="invoiceNumber" value={formData.invoiceNumber} onChange={handleChange} />
+                    </div>
+                    <div className="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" value={formData.date} onChange={handleChange} />
+                    </div>
+                    <div className="form-group">
+                        <label>GSTIN</label>
+                        <input type="text" name="gstin" value={formData.gstin} onChange={handleChange} />
+                    </div>
+                    <div className="form-group">
+                        <label>Total Amount</label>
+                        <input type="number" step="0.01" name="totalAmount" value={formData.totalAmount} onChange={handleChange} />
+                    </div>
+                     <div className="form-group">
+                        <label>GST Amount</label>
+                        <input type="number" step="0.01" name="gstAmount" value={formData.gstAmount} onChange={handleChange} />
+                    </div>
+                </div>
+            </form>
+            <div className="modal-footer">
+                <button onClick={onClose} className="btn btn-secondary">Cancel</button>
+                <button onClick={handleSubmit} className="btn btn-primary">Save Changes</button>
             </div>
         </Modal>
     );
