@@ -176,7 +176,7 @@ const AppStyles = () => (
 
 
 // --- Environment-Specific API URL ---
-const API_BASE_URL = 'https://ai-compliance-backend-final.onrender.com/';
+const API_BASE_URL = 'https://ai-compliance-backend-final.onrender.com';
 
 
 const firebaseConfig = {
