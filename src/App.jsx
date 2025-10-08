@@ -379,7 +379,7 @@ const Dashboard = ({ user }) => {
             });
 
             try {
-                const response = await fetch(`${API_BASE_URL}/api/upload-invoice/`, {
+                const response = await fetch(`https://ai-compliance-backend-final.onrender.com/api/upload-invoice/`, {
                     method: 'POST',
                     body: formData,
                 });
