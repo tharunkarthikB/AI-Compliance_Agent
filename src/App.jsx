@@ -176,7 +176,8 @@ const AppStyles = () => (
 
 
 // --- Environment-Specific API URL ---
-const API_BASE_URL = 'https://ai-compliance-backend-final.onrender.com';
+// --- Environment-Specific API URL ---
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://ai-compliance-backend-final.onrender.com';
 
 
 const firebaseConfig = {
@@ -379,10 +380,14 @@ const Dashboard = ({ user }) => {
             });
 
             try {
-                const response = await fetch(`https://ai-compliance-backend-final.onrender.com/api/upload-invoice/`, {
-                    method: 'POST',
-                    body: formData,
-                });
+                const response = await fetch(`${API_BASE_URL}/api/upload-invoice/`, {
+    method: 'POST',
+    body: formData,
+    headers: {
+        Accept: 'application/json'
+    },
+    mode: 'cors', // explicitly enable cross-origin
+});
 
                 if (!response.ok) throw new Error('Network response was not ok');
                 
